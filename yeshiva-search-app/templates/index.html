@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NPSE Yeshiva Funding Database</title>
     <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
     <header class="header">
@@ -15,6 +16,20 @@
     </header>
 
     <main class="container">
+        <!-- Charts Section -->
+        <section class="charts-section">
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <h3>Funding by Institution</h3>
+                    <canvas id="fundingChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Funding by Type</h3>
+                    <canvas id="fundingTypeChart"></canvas>
+                </div>
+            </div>
+        </section>
+
         <!-- Search Section -->
         <section class="search-section">
             <div class="search-container">

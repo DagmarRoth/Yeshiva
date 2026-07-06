@@ -6,6 +6,7 @@ let allYeshivas = [];
 document.addEventListener('DOMContentLoaded', () => {
     loadStats();
     loadYeshivas();
+    loadCharts();
 
     document.getElementById('searchBtn').addEventListener('click', performSearch);
     document.getElementById('searchInput').addEventListener('keypress', (e) => {
@@ -107,6 +108,190 @@ function escapeHtml(text) {
     const div = document.createElement('div');
     div.textContent = text;
     return div.innerHTML;
+}
+
+// Abbreviate institution names for charts
+function abbreviateNames(yeshivas) {
+    const abbreviations = {
+        'BNEI SHIMON YISROEL OF SOPRON': 'Sopron',
+        'YESHIVA YESODE HATORAH': 'Yesode Hatorah',
+        'YESHIVA BNOS AHAVAS ISRAEL': 'Ahavas Israel',
+        'MOSDOS CHASIDEI SQ-T Y Y BORO PARK': 'Chasidei Boro Park',
+        'BOBOVER YESHIVA BNEI ZION': 'Bobover Bnei Zion',
+        'YESHIVA BOYAN': 'Boyan',
+        'TALMUD TORAH OF KASHO': 'Kasho',
+        'YESHIVA TIFERES BUNIM': 'Tiferes Bunim',
+        'YESHIVA MACHZIKEI HADAS': 'Machzikei Hadas'
+    };
+
+    return yeshivas.map(y => ({
+        ...y,
+        displayName: abbreviations[y.name] || y.name
+    }));
+}
+
+// Load charts
+function loadCharts() {
+    fetch('/api/search')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.yeshivas) {
+                const abbreviated = abbreviateNames(data.yeshivas);
+                createFundingChart(abbreviated);
+                createHomeFundingTypeChart(data.yeshivas);
+            }
+        })
+        .catch(error => console.error('Error loading charts:', error));
+}
+
+// Create funding by institution chart
+function createFundingChart(yeshivas) {
+    const ctx = document.getElementById('fundingChart');
+    if (!ctx) return;
+
+    const labels = yeshivas.map(y => y.displayName);
+    const data = yeshivas.map(y => y.foil_funding);
+    const colors = [
+        '#059669', '#10b981', '#6ee7b7', '#d1fae5', '#ecfdf5',
+        '#047857', '#065f46', '#034e3b', '#012622'
+    ];
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Funding ($)',
+                data: data,
+                backgroundColor: colors,
+                borderColor: '#059669',
+                borderWidth: 1,
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                x: {
+                    ticks: {
+                        maxRotation: 45,
+                        minRotation: 0,
+                        font: {
+                            size: 11
+                        }
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return '$' + (value / 1000).toFixed(0) + 'K';
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+// Create transaction count chart
+function createTransactionChart(yeshivas) {
+    const ctx = document.getElementById('transactionChart');
+    if (!ctx) return;
+
+    const labels = yeshivas.map(y => y.displayName);
+    const data = yeshivas.map(y => y.foil_transaction_count);
+    const colors = [
+        '#059669', '#10b981', '#6ee7b7', '#d1fae5', '#ecfdf5',
+        '#047857', '#065f46', '#034e3b', '#012622'
+    ];
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Transactions',
+                data: data,
+                backgroundColor: colors,
+                borderColor: '#059669',
+                borderWidth: 1,
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                x: {
+                    ticks: {
+                        maxRotation: 45,
+                        minRotation: 0,
+                        font: {
+                            size: 11
+                        }
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 5
+                    }
+                }
+            }
+        }
+    });
+}
+
+// Create home page funding by type chart
+function createHomeFundingTypeChart(yeshivas) {
+    const ctx = document.getElementById('fundingTypeChart');
+    if (!ctx) return;
+
+    // Fetch actual funding breakdown by type
+    fetch('/api/funding-by-type')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.funding_by_type) {
+                const labels = Object.keys(data.funding_by_type);
+                const amounts = Object.values(data.funding_by_type);
+                const colors = ['#059669', '#10b981', '#6ee7b7', '#d1fae5'];
+
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: amounts,
+                            backgroundColor: colors,
+                            borderColor: '#fff',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+        })
+        .catch(error => console.error('Error loading funding by type:', error));
 }
 
 // Export data as CSV

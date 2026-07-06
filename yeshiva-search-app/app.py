@@ -191,6 +191,30 @@ def api_properties(yeshiva_id):
         'properties': properties
     })
 
+@app.route('/api/funding-by-type')
+def api_funding_by_type():
+    """Get funding breakdown by type"""
+    db = get_db()
+    cursor = db.cursor()
+
+    cursor.execute('''
+        SELECT funding_type, COUNT(*) as count, SUM(amount) as total
+        FROM foil_transactions
+        GROUP BY funding_type
+        ORDER BY total DESC
+    ''')
+
+    result = {}
+    for row in cursor.fetchall():
+        result[row['funding_type']] = float(row['total'])
+
+    db.close()
+
+    return jsonify({
+        'success': True,
+        'funding_by_type': result
+    })
+
 @app.route('/api/stats')
 def api_stats():
     """Get overall statistics"""

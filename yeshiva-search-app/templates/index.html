@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NPSE Yeshiva Funding Database</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <h1>NPSE Yeshiva Funding Database</h1>
+            <p class="subtitle">Nonpublic School Safety Equipment Program - Funding & Property Records</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Search Section -->
+        <section class="search-section">
+            <div class="search-container">
+                <input type="text" id="searchInput" class="search-input" placeholder="Search by institution name or address...">
+                <button id="searchBtn" class="search-button">Search</button>
+                <button id="exportBtn" class="export-button">Export CSV</button>
+            </div>
+            <div id="statsContainer" class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-number" id="statYeshivas">9</div>
+                    <div class="stat-label">Institutions</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="statTransactions">0</div>
+                    <div class="stat-label">Funding Transactions</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="statProperties">0</div>
+                    <div class="stat-label">Property Records</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="statTotal">$0</div>
+                    <div class="stat-label">Total Funding</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section class="results-section">
+            <div id="resultsContainer" class="results-container">
+                <div class="loading">Loading institutions...</div>
+            </div>
+        </section>
+    </main>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

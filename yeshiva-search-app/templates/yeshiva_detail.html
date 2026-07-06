@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ yeshiva.name }} - NPSE Database</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .detail-header {
+            background: #fff;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .detail-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .detail-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .info-section {
+            background: #fff;
+            padding: 1.5rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+        }
+
+        .info-section h2 {
+            margin-bottom: 1rem;
+            color: #059669;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .info-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .info-item {
+            border-bottom: 1px solid #f0f0f0;
+            padding-bottom: 0.75rem;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-size: 0.85rem;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.25rem;
+        }
+
+        .info-value {
+            font-size: 1rem;
+            color: #111827;
+            font-weight: 500;
+        }
+
+        .transactions-section,
+        .properties-section {
+            background: #fff;
+            padding: 1.5rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            margin-bottom: 2rem;
+        }
+
+        .transactions-section h2,
+        .properties-section h2 {
+            margin-bottom: 1rem;
+            color: #059669;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .transaction-list,
+        .property-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .transaction-item,
+        .property-item {
+            padding: 1rem;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        .transaction-item:hover,
+        .property-item:hover {
+            background: #f3f4f6;
+        }
+
+        .transaction-header,
+        .property-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 0.5rem;
+        }
+
+        .transaction-date,
+        .property-date {
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+
+        .transaction-amount {
+            font-weight: 600;
+            color: #059669;
+            font-size: 1.05rem;
+        }
+
+        .transaction-description,
+        .property-description {
+            font-size: 0.9rem;
+            color: #374151;
+            margin-bottom: 0.25rem;
+        }
+
+        .transaction-type {
+            font-size: 0.8rem;
+            color: #6b7280;
+            display: inline-block;
+            background: #e8f5f0;
+            padding: 0.25rem 0.75rem;
+            border-radius: 3px;
+            margin-top: 0.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-box {
+            background: #e8f5f0;
+            padding: 1.5rem;
+            border-radius: 6px;
+            border: 1px solid #d1e7e0;
+        }
+
+        .stat-box h3 {
+            color: #6b7280;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-box .number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #059669;
+        }
+
+        .stat-box .currency {
+            font-size: 0.9rem;
+            color: #6b7280;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 1.5rem;
+            padding: 0.75rem 1.5rem;
+            background: #f0f0f0;
+            color: #059669;
+            text-decoration: none;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        .back-link:hover {
+            background: #e8e8e8;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #6b7280;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 2rem;
+            color: #9ca3af;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <a href="/" class="back-link">← Back to Search</a>
+            <h1>{{ yeshiva.name }}</h1>
+            <p class="subtitle">{{ yeshiva.address }}</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Institution Info -->
+        <div class="detail-content">
+            <div class="info-section">
+                <h2>Institution Information</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">Name</div>
+                        <div class="info-value">{{ yeshiva.name }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Address</div>
+                        <div class="info-value">{{ yeshiva.address }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-section">
+                <h2>Summary Statistics</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">Funding Transactions</div>
+                        <div class="info-value">{{ funding_stats.count }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Total Funding</div>
+                        <div class="info-value">${{ "%.2f"|format(funding_stats.total) }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Property Records</div>
+                        <div class="info-value">{{ property_stats.count }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOIL Transactions Section -->
+        <div class="transactions-section">
+            <h2>FOIL Funding Transactions ({{ funding_stats.count }})</h2>
+            <div id="transactionsContainer" class="transaction-list">
+                <div class="loading">Loading transactions...</div>
+            </div>
+        </div>
+
+        <!-- Properties Section -->
+        <div class="properties-section">
+            <h2>ACRIS Property Records ({{ property_stats.count }})</h2>
+            <div id="propertiesContainer" class="property-list">
+                <div class="loading">Loading properties...</div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const yeshivaId = {{ yeshiva_id }};
+
+        // Load transactions
+        fetch(`/api/foil-transactions/${yeshivaId}`)
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById('transactionsContainer');
+                if (data.transactions && data.transactions.length > 0) {
+                    container.innerHTML = data.transactions.map(tx => `
+                        <div class="transaction-item">
+                            <div class="transaction-header">
+                                <div>
+                                    <div class="transaction-description">${tx.description}</div>
+                                </div>
+                                <div class="transaction-amount">$${parseFloat(tx.amount).toFixed(2)}</div>
+                            </div>
+                            <div class="transaction-header">
+                                <div class="transaction-date">${tx.date}</div>
+                                <div class="transaction-type">${tx.funding_type}</div>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = '<div class="empty-message">No funding transactions recorded</div>';
+                }
+            })
+            .catch(error => {
+                console.error('Error loading transactions:', error);
+                document.getElementById('transactionsContainer').innerHTML = '<div class="empty-message">Error loading transactions</div>';
+            });
+
+        // Load properties
+        fetch(`/api/properties/${yeshivaId}`)
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById('propertiesContainer');
+                if (data.properties && data.properties.length > 0) {
+                    container.innerHTML = data.properties.map(prop => `
+                        <div class="property-item">
+                            <div class="property-header">
+                                <div class="property-description">${prop.address}</div>
+                                <div class="property-date">${prop.recorded_date}</div>
+                            </div>
+                            <div style="font-size: 0.85rem; color: #6b7280;">
+                                Type: ${prop.property_type} | Document: ${prop.document_type}
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = '<div class="empty-message">No property records found</div>';
+                }
+            })
+            .catch(error => {
+                console.error('Error loading properties:', error);
+                document.getElementById('propertiesContainer').innerHTML = '<div class="empty-message">Error loading properties</div>';
+            });
+    </script>
+</body>
+</html>

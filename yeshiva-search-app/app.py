@@ -34,6 +34,11 @@ def index():
     """Home page with search interface"""
     return render_template('index.html')
 
+@app.route('/methodology')
+def methodology():
+    """Methodology note page"""
+    return render_template('methodology.html')
+
 @app.route('/yeshiva/<int:yeshiva_id>')
 def yeshiva_detail(yeshiva_id):
     """Detail page for a specific yeshiva"""

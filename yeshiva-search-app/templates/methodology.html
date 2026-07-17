@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Methodology - NPSE Yeshiva Funding Database</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .methodology {
+            background: #fff;
+            padding: 2.5rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            line-height: 1.65;
+            color: #111827;
+        }
+
+        .methodology h2 {
+            color: #059669;
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin: 2rem 0 0.75rem;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 0.5rem;
+        }
+
+        .methodology h2:first-child {
+            margin-top: 0;
+        }
+
+        .methodology h3 {
+            color: #374151;
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 1.25rem 0 0.5rem;
+        }
+
+        .methodology p {
+            margin-bottom: 1rem;
+            color: #374151;
+        }
+
+        .methodology ul {
+            margin: 0 0 1rem 1.25rem;
+            color: #374151;
+        }
+
+        .methodology li {
+            margin-bottom: 0.5rem;
+        }
+
+        .methodology ol {
+            margin: 0 0 1rem 1.25rem;
+            color: #374151;
+        }
+
+        .methodology ol li {
+            margin-bottom: 0.75rem;
+        }
+
+        .methodology code {
+            background: #f3f4f6;
+            padding: 0.1rem 0.4rem;
+            border-radius: 3px;
+            font-size: 0.9em;
+        }
+
+        .doc-meta {
+            color: #6b7280;
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .doc-meta a {
+            color: #059669;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <a href="/" class="back-link" style="display:inline-block;margin-bottom:1rem;padding:0.5rem 1.25rem;background:#f0f0f0;color:#059669;text-decoration:none;border-radius:4px;">← Back to Search</a>
+            <h1>Methodology Note</h1>
+            <p class="subtitle">Yeshiva Funding & Property Explorer</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="methodology">
+            <p class="doc-meta">
+                Dagmar Rothschild &middot; 07/17/2026<br>
+                Live interface: <a href="https://yeshiva-mpyg.onrender.com/">https://yeshiva-mpyg.onrender.com/</a>
+            </p>
+
+            <h2>1. What This Story Is About</h2>
+            <p>This project aims to bring transparency to the flow of New York State funding into nine Brooklyn yeshivas identified to be noncompliant with state educational requirements. The interface is not limited to funding alone; it is also intended to connect public expenditure with property ownership patterns within the same ecosystem. The application is designed to help users understand how taxpayer funds move through safety and compliance programs and how those same institutions maintain a property footprint within New York City.</p>
+            <p>The story is grounded in the context of New York State law governing nonpublic schools, which requires that religious schools provide secular instruction in core subjects such as Math, English, and Science. The institutions included in this analysis are drawn from a cohort of yeshivas whose secular instruction practices were found to be noncompliant with state law governing secular education. By making funding and property data discoverable through an interactive web application, this project aims to illustrate the structural conditions that enable continued operation despite regulatory concerns and constraints.</p>
+
+            <h2>2. What Data Was Used</h2>
+            <h3>Primary dataset(s)</h3>
+            <ul>
+                <li>A 1,600-page FOIL package of Nonpublic School Security Equipment (NPSE) funding records and additional testing or compliance-related funding transfers from the New York State Department of Education, acquired 03/25/2026. The FOIL package served as the primary source of transaction data and was scraped in PDF form.</li>
+                <li>ACRIS property records obtained from the New York City Department of Finance, accessed 07/06/2026. These records were assembled into a property dataset reflecting ownership and recorded documents tied to the nine institutions.</li>
+            </ul>
+            <h3>Supporting datasets and internal references</h3>
+            <ul>
+                <li>An institutional reference list of nine Brooklyn yeshivas, including names, addresses, and identifier mappings used for extraction and matching.</li>
+            </ul>
+            <h3>Data context</h3>
+            <ul>
+                <li>The FOIL package contains records of public grants distributed through the Nonpublic School Security Equipment (NPSE) program and similar state funding channels.</li>
+                <li>ACRIS records are public land-record filings that show property ownership, deeds, and mortgages for individual land parcels.</li>
+            </ul>
+
+            <h2>3. How the Data Was Analysed</h2>
+            <h3>(a) Data acquisition and sourcing</h3>
+            <p>The project begins with document retrieval from two public sources.</p>
+
+            <h3>(b) Data extraction and transformation</h3>
+            <p>The FOIL data source was processed using Python, specifically the <code>pdfplumber</code> library, to extract text and table content from the PDF. The parsing strategy combined table extraction with line-by-line text analysis to maximize the number of identifiable transactions.</p>
+            <p>The extraction logic took the following form:</p>
+            <ul>
+                <li>Identify rows and text lines that reference one of the nine target yeshivas.</li>
+                <li>Use keyword matching on institution names and location keywords to associate a transaction with the applicable school.</li>
+                <li>Extract dollar amounts using regular expressions capable of capturing common U.S. currency formats such as <code>$1,234.56</code> or <code>$2500</code>.</li>
+                <li>Extract dates when present using patterns for MM/DD/YYYY, YYYY-MM-DD, and month name-formatted dates.</li>
+                <li>Build structured transaction records containing institution ID, amount, date, description, and funding type.</li>
+            </ul>
+            <p>Institution matching was done through a table of name variants and location cues. For example, records mentioning &ldquo;BNEI SHIMON&rdquo;, &ldquo;SOPRON&rdquo;, or &ldquo;YESODE HATORAH&rdquo; were mapped to their respective yeshiva identifiers. This approach helps reconcile inconsistent naming conventions across the large FOIL package.</p>
+
+            <h3>(c) Data cleaning and validation</h3>
+            <p>The extracted FOIL records were validated and went through a deduplication process before loading. The project checks for duplicate transactions based on institution, amount, and date. For example, if two or more records matched the same transaction key, the duplicate entries were discarded to limit overcounting.</p>
+            <p>Date values without an identifiable format were preserved as &ldquo;Unknown&rdquo; but still included in the dataset if the institution and amount could be determined. This aims to preserve the funding amount while acknowledging incomplete data.</p>
+            <p>ACRIS property data was imported and analyzed through a separate script that loads property records into the database. The records were chosen to reflect ownership and document types associated with the nine schools.</p>
+
+            <h3>(d) Data loading and database schema</h3>
+            <p>A local SQLite database named <code>yeshiva_funding.db</code> serves as the project&rsquo;s analytical backbone. The database schema includes the following tables:</p>
+            <ul>
+                <li><code>yeshivas</code>: institutional reference table with ID, name, and address.</li>
+                <li><code>foil_transactions</code>: transaction table containing FOIL funding records, including amount, date, description, and funding type.</li>
+                <li><code>properties</code>: ACRIS-inspired property table containing property IDs, addresses, recorded dates, document types, and applicable institution.</li>
+            </ul>
+            <p>The <code>init_db.py</code> script initializes the schema and inserts the nine yeshiva records with their addresses. The <code>extract_foil_data.py</code> script loads FOIL transactions, and <code>load_property_data.py</code> populates the property table.</p>
+
+            <h3>(e) App development and user-facing analysis</h3>
+            <p>The Flask application is built around the structured database and presents the data through several interactive components. Key elements include:</p>
+            <ul>
+                <li>A searchable homepage that allows users to query institutions by name or address.</li>
+                <li>Summary statistic cards that show the total number of institutions, funding transactions, property records, and funding amounts.</li>
+                <li>Charts that visualize funding distributions by institution and by funding type.</li>
+                <li>Detail pages for each yeshiva that display institution information, summary statistic visualizations, and lists of transactions and properties.</li>
+            </ul>
+            <p>All filtering is performed in the <code>/api/search</code> endpoint, and all analytic totals are computed from database aggregates to ensure consistency.</p>
+
+            <h3>(g) Quality checks and reproducibility</h3>
+            <p>To support reproducibility, the project includes explicit scripts for database initialization and data loading. The codebase documents the extraction and loading process, enabling another researcher to reconstruct the database from the original FOIL package and the property records if the raw source files are available.</p>
+
+            <h2>4. Key Findings</h2>
+            <ol>
+                <li>The dataset contains 380 FOIL funding transactions tied to the nine targeted Brooklyn yeshivas, with a cumulative total of $1,157,510.00.</li>
+                <li>The property record dataset includes 19 ACRIS entries that are linked to the same cohort of institutions. This demonstrates a distinct real estate footprint underlying the selected schools.</li>
+                <li>Funding is unevenly distributed across institutions. The highest total funding amount is associated with BOBOVER YESHIVA BNEI ZION ($454,245.00), while the most individual transactions are attributed to YESHIVA YESODE HATORAH (114 transactions). This suggests variation in both the frequency and the size of grant activity across the institutions.</li>
+                <li>Each institution has a substantive number of transactions, reinforcing the story&rsquo;s emphasis on systemic financial relationships.</li>
+                <li>The project&rsquo;s combined view of funding and property data highlights a structural connection between public state funds and property-related assets among these institutions. It aims to demonstrate how a single analytical framework can connect different types of public records.</li>
+            </ol>
+
+            <h2>5. Limitations</h2>
+            <ul>
+                <li><strong>Source completeness:</strong> The ACRIS property dataset was loaded from sample records and may not include every property held by the institutions. The app therefore reflects a representative rather than exhaustive property inventory.</li>
+                <li><strong>Extraction accuracy:</strong> The FOIL extraction process depends on keyword matching and text pattern recognition. If a transaction line does not contain a recognizable institutional keyword or if a funding amount is presented in an unexpected format, that transaction may be omitted.</li>
+                <li><strong>Context limitations:</strong> The project does not independently verify whether each transaction was legally authorized, nor does it adjudicate the institutions&rsquo; compliance with educational law, as this has already been done. It reports on funding and property patterns, not on legal outcomes.</li>
+                <li><strong>Temporal uncertainty:</strong> Some extracted dates are preserved as &ldquo;Unknown&rdquo; when the source text is incomplete. This limits the ability to analyze funding trends over time with precision.</li>
+                <li><strong>Selection bias:</strong> The analysis is intentionally scoped to nine specific Brooklyn yeshivas. It is not a comprehensive survey of all nonpublic schools in New York City or New York State or even all yeshivas found to be noncompliant with NY State law. These yeshivas were chosen because they were the ones with available financial data.</li>
+            </ul>
+
+            <h2>6. Code and Data</h2>
+            <p>The analysis, data extraction, and user interface are implemented in Python and Flask. The codebase includes the following key files:</p>
+            <ul>
+                <li><code>app.py</code>: the Flask application that serves the web interface and API endpoints.</li>
+                <li><code>init_db.py</code>: database initialization script for creating schema and populating the institutional reference table.</li>
+                <li><code>extract_foil_data.py</code>: FOIL PDF extraction script that parses state funding records and loads them into the <code>foil_transactions</code> table.</li>
+                <li><code>load_property_data.py</code>: script that loads curated ACRIS-style property records into the <code>properties</code> table.</li>
+                <li><code>load_enhanced_foil_data.py</code>: supplemental data-generation script for extended funding categories and test data.</li>
+                <li><code>templates/</code>: HTML templates used by the Flask app, including the homepage and detail page.</li>
+                <li><code>static/</code>: JavaScript and CSS assets used to render charts, search controls, and summary statistics.</li>
+            </ul>
+            <p>Where possible, the data is anchored to the original public records. The app is intended as a reproducible workflow: an analyst with access to the same FOIL package and ACRIS records should be able to follow the extraction and loading commands to recreate the database.</p>
+            <h3>Data management and reproducibility notes</h3>
+            <ul>
+                <li>The SQLite database <code>yeshiva_funding.db</code> is the central analytic artifact.</li>
+                <li>Data is normalized into separate tables for institutions, transactions, and properties to allow consistent aggregation and filtering.</li>
+                <li>The project combines automated extraction and manual curation, especially for the property records, which means the exact dataset is the result of both script-driven and researcher-driven data preparation.</li>
+            </ul>
+
+            <h2>7. Analyses and Findings</h2>
+            <p>This project relied primarily on descriptive and comparative analysis rather than inferential statistics, since the goal was to make an existing public record legible and searchable rather than to test a hypothesis.</p>
+            <h3>Methods of analysis</h3>
+            <ul>
+                <li><strong>Descriptive aggregation:</strong> sums, counts, and averages of funding transactions per institution and per funding type, computed directly from database aggregates (e.g., total funding, transaction counts, per-institution totals).</li>
+                <li><strong>Comparative analysis:</strong> ranking institutions against one another by total dollar amount and by transaction frequency, to surface which schools received the most funding and which had the most frequent (but not necessarily largest) transactions.</li>
+                <li><strong>Cross-referential analysis:</strong> joining the funding dataset against the ACRIS property dataset by institution, to see whether patterns of public funding co-occur with a documented property footprint (ownership, deeds, mortgages) for the same institutions.</li>
+                <li><strong>Entity resolution:</strong> keyword- and location-based matching to reconcile inconsistent naming conventions in the FOIL text against a fixed list of nine institutions, which was a precondition for any of the above analysis being possible.</li>
+            </ul>
+            <h3>Levels of analysis</h3>
+            <ul>
+                <li><strong>Transaction level:</strong> individual funding line items, each with an amount, date, description, and funding type.</li>
+                <li><strong>Institution level:</strong> transactions and properties rolled up per yeshiva, which is the primary unit of comparison in the app.</li>
+                <li><strong>Program/funding-type level:</strong> transactions grouped by the type of funding channel (e.g., NPSE security equipment vs. other compliance-related transfers).</li>
+                <li><strong>System level:</strong> the combined funding-and-property view across all nine institutions, which is where the project&rsquo;s broader argument about structural conditions is made, rather than at the level of any single transaction or institution.</li>
+            </ul>
+            <p>This layered approach means a finding at one level (e.g., an institution has 114 transactions) does not by itself support a claim at another level (e.g., that this indicates a systemic pattern) without also considering how that institution compares to the other eight and whether a property record co-occurs.</p>
+
+            <h2>8. Conclusion</h2>
+            <p><strong>What we know now:</strong> The nine institutions in this cohort received at least $1,157,510.00 across 380 identifiable FOIL-sourced transactions, and 19 ACRIS property records tie a subset of those same institutions to a documented real estate footprint. Funding is unevenly distributed both in total dollar amount and in transaction frequency, and the institution with the largest funding total is not the same institution with the most individual transactions &mdash; indicating that dollar volume and transaction frequency are separate signals worth tracking independently.</p>
+            <p>What is new here is not the underlying public records themselves &mdash; the FOIL package and ACRIS filings were already public &mdash; but the act of structuring them into a single, searchable, cross-referenced dataset. Prior to this project, connecting a given yeshiva&rsquo;s state funding history to its property holdings would have required manually reading a 1,600-page PDF alongside separate ACRIS lookups. This project&rsquo;s contribution is making that connection queryable rather than establishing a new legal or financial fact.</p>
+            <p><strong>What we do not yet know:</strong> whether the funding-property relationship holds across a broader set of noncompliant yeshivas, whether the patterns seen in these nine institutions are representative or unusual, and whether specific properties were acquired or encumbered in a way that is causally connected to state funding (this project reports co-occurrence, not causation).</p>
+            <h3>Next steps to know more</h3>
+            <ul>
+                <li>Expand institutional coverage beyond the current nine yeshivas to other Brooklyn and New York yeshivas/private schools found noncompliant, which requires filing additional FOIL requests to the New York State Department of Education, since the current dataset is limited to the institutions covered by the FOIL package already in hand.</li>
+                <li>Link full deed and property documents (not just ACRIS summary records) for each institution, to move from &ldquo;a property record exists&rdquo; to &ldquo;here is the actual instrument and its terms.&rdquo;</li>
+                <li>Improve searchability of the app itself (more flexible query matching, filtering by date range/funding type/property type) so the underlying data is easier to interrogate as more institutions are added.</li>
+                <li>Enhance the FOIL scraping pipeline (more robust table/text extraction, broader keyword and name-variant matching, better date parsing) so that expanding to new FOIL packages does not require re-deriving the extraction logic from scratch, and so that fewer transactions are dropped for lacking a recognizable format.</li>
+            </ul>
+        </div>
+    </main>
+</body>
+</html>
